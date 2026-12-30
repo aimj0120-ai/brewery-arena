@@ -588,8 +588,8 @@ const AR=[['倉儲',0,'空曠，好上手'],['發酵區',0,'桶槽之間'],['包
 let T_=[],B_=[],F_=[],PT=[],S0=null;const rnd=(a,b)=>a+Math.random()*(b-a),bestK=a=>'arms-best-'+a.n,bestOf=a=>+ls(bestK(a))||0;
 /*net*/
 // ── 聲音：用瀏覽器現場合成，不用音檔
-let AC=null,mute=ls('foam-mute')==='1';const snd=(f0,f1,T,v,ty='sine',at=0)=>{if(!AC||mute)return;v*=G_.vol??1;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+T);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+T);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+T)};
-let NB_=null;const hiss=(T,v,f)=>{if(!AC||mute)return;if(!NB_){NB_=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB_.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}v*=G_.vol??1;const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB_;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=.8;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+T);s.connect(b).connect(g).connect(AC.destination);s.start(t,Math.random()*.5);s.stop(t+T)};
+let AC=null,mute=ls('foam-mute')==='1';const snd=(f0,f1,T,v,ty='sine',at=0)=>{if(!AC||mute)return;v*=G_.vol??1;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+T);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+T);o.connect(g).connect(s_out().duck);o.start(t);o.stop(t+T)};
+let NB_=null;const hiss=(T,v,f)=>{if(!AC||mute)return;if(!NB_){NB_=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB_.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}v*=G_.vol??1;const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB_;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=.8;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+T);s.connect(b).connect(g).connect(s_out().duck);s.start(t,Math.random()*.5);s.stop(t+T)};
 // ── 小零件：每個點有位置、面向、顏色、描邊時往外推的方向
 const MB=()=>{const a=[];const tri=(p,n,c,o)=>{for(let i=0;i<3;i++)a.push(...p[i],...n[i],...c,...(o||n)[i])},nz=v=>{const d=Math.hypot(...v)||1;return v.map(x=>x/d)};
  const quad=(p,n,c,o)=>{tri([p[0],p[1],p[2]],[n,n,n],c,o&&[o[0],o[1],o[2]]);tri([p[0],p[2],p[3]],[n,n,n],c,o&&[o[0],o[2],o[3]])};
@@ -653,7 +653,7 @@ const drop=(c,v,deep=0)=>{if(DEAD[c])return;const b=cbox(c),C=[0,1,2].map(k=>(b[
 const name_=ob=>{const a=m.names[ob];return a?a[0].replace(/（.*/,'').replace(/\s*\d+$/,''):''};
 const FIX=/建築|剖切|屋架|文字/,WOOD=/紙箱|棧板|成品|木|麥芽|太空包|資材/,WET=/^FV|YST|YPP|發酵桶|槽|桶|鍋|殺菌|充填|冰水|冷水|熱水|脫氧水|管|泵/,HOT=/蒸汽|鍋爐|熱水|煮沸|殺菌|壓縮空氣|二氧化碳|CO2|冷凝/,BEER=/^FV|YST|YPP|酒|發酵|麥汁|充填|離心/;
 const wreck=(ob,p,N)=>{const L=[];for(let i=OBC[0][ob];i<OBC[0][ob+1];i++){const c=OBC[1][i];if(DEAD[c])continue;const b=cbox(c),d=Math.hypot(...[0,1,2].map(k=>(b[k]+b[k+3])/2-p[k])),s=cdiag(c);if(d<1.7&&s<2)L.push([d,c])}L.sort((a,b)=>a[0]-b[0]);for(const[,c]of L.slice(0,34)){if(DEAD[c])continue;const b=cbox(c),v=[0,1,2].map(k=>(b[k]+b[k+3])/2-p[k]+N[k]*.4),l=Math.hypot(...v)||1;drop(c,[v[0]/l*rnd(1.5,4.5),v[1]/l*rnd(1.5,4.5),rnd(1.5,4.5)],1)}
- burst(p,N,26,[1,.72,.15],.05,5,.5,3);for(let i=0;i<16;i++)part(p.map((v,k)=>v+rnd(-.25,.25)),[rnd(-1.7,1.7),rnd(-1.7,1.7),rnd(.3,2.2)],rnd(.06,.17),rnd(1,1.9),i%3?[.30,.29,.32]:[.46,.45,.48],-.5,{gr:1.6});SM.push({p:p.map((v,k)=>v+N[k]*.05),T:14,a:0,n:0});HO.push({p:p.map((v,k)=>v+N[k]*.004),n:N,r:.30,c:-1,k:'burn'});hiss(.7,.9,260);snd(110,32,.6,.5,'triangle');G_.sh=.5;G_.dmg++;G_.score+=150;pop_([p[0],p[1],p[2]+.3],name_(ob)+' 損壞 +150','g');hud()};
+ burst(p,N,26,[1,.72,.15],.05,5,.5,3);for(let i=0;i<16;i++)part(p.map((v,k)=>v+rnd(-.25,.25)),[rnd(-1.7,1.7),rnd(-1.7,1.7),rnd(.3,2.2)],rnd(.06,.17),rnd(1,1.9),i%3?[.30,.29,.32]:[.46,.45,.48],-.5,{gr:1.6});SM.push({p:p.map((v,k)=>v+N[k]*.05),T:14,a:0,n:0});HO.push({p:p.map((v,k)=>v+N[k]*.004),n:N,r:.30,c:-1,k:'burn'});sfx('nade',.7,{p,big:1,r:1.15});G_.sh=.5;G_.dmg++;G_.score+=150;pop_([p[0],p[1],p[2]+.3],name_(ob)+' 損壞 +150','g');hud()};
 const impact=(h,D)=>{const a=m.names[h.ob],nmz=a?a[0]:'',fix=!a||FIX.test(a[1]),s=cdiag(h.c),wood=WOOD.test(nmz)&&!/機|控|輸送|線|平台/.test(nmz.replace(/（.*/,'')),N=h.n,p=h.p;
  if(fix){HO.push({p:p.map((v,k)=>v+N[k]*.004),n:N,r:rnd(.022,.034),c:h.c,k:'stone',cl:h.cl.map(v=>v*.62)});burst(p,N,7,h.cl.map(v=>Math.min(1,v*1.05)),.018,1.7,.5);part(p,N.map(v=>v*.5),.07,.5,[.82,.81,.79],-.2,{gr:1.2});hiss(.05,.16,1100)}
  else{burst(p,N,wood?8:9,wood?[.80,.62,.40]:[1,.80,.25],wood?.022:.011,wood?1.8:4.2,wood?.7:.28,wood?7:5);burst(p,N,3,h.cl,.018,2.2,.8);if(wood)hiss(.05,.2,650);else{snd(rnd(1500,2600),900,.09,.05,'triangle');hiss(.03,.14,3800)}
@@ -692,7 +692,7 @@ const shoot=()=>{if(G_.hold)return;if(G_.w>0&&G_.w<4||G_.w===8)return fire2();if
  const m0=e.map((c,i)=>c+D[i]*.75+R[i]*.09-U[i]*.075),m1=e.map((c,i)=>c+D[i]*l),d=m1.map((c,i)=>c-m0[i]),L_=Math.hypot(...d);if(L_>1.5){const s=rnd(.1,.45),q=Math.min(3,L_*.4);B_.push({p:m0.map((c,i)=>c+d[i]*s),yaw:Math.atan2(d[1],d[0]),ti:-Math.asin(d[2]/L_),l:q,a:0})}
  part(e.map((c,i)=>c+D[i]*.42+R[i]*.09-U[i]*.07),[0,1,2].map(i=>R[i]*rnd(1.4,2.2)+U[i]*rnd(1,1.7)),.010,.8,[.86,.65,.25],9,{fl:1});
  GN.snd();G_.rc=Math.min(1,G_.rc+.13);const up=(.0034+.0018*G_.rc)*GN.k*(WK.cr?.75:1);w.op+=up;G_.up=(G_.up||0)+up;w.oy+=rnd(-1,1)*.0042*(.4+G_.rc);pose();if(np){nsend({t:'h',to:np.i,dm:np.hd?GN.hd:GN.dm,w:G_.w,hd:np.hd});burst(m1,D.map(c=>-c),6,[.9,.2,.2],.02,1.6,.4)}else if(T)hitT(T,m1,tr);else if(h)hitN(h,D,GN.pw);hud();if(!G_.ammo)setTimeout(()=>{if(G_.run&&!G_.ammo)reload()},220)};
-const reload=()=>{const W=WP[G_.w];if(G_.re||G_.ammo===W.mag)return;G_.re=W.re;if(G_.w){snd(180,120,.10,.16,'square',.1);snd(140,240,.10,.2,'square',W.re*.55);snd(320,200,.06,.18,'square',W.re*.85);return hud()}hiss(.06,.3,1800);snd(240,150,.07,.12,'square',.05);snd(170,260,.07,.16,'square',1.05);snd(420,240,.05,.16,'square',1.5);snd(300,420,.05,.14,'square',1.62);hud()};
+const reload=()=>{const W=WP[G_.w];if(G_.re||G_.ammo===W.mag)return;G_.re=W.re;if(G_.w){sfx('mo',.3,{at:.1});sfx('mi',.38,{at:W.re*.55});sfx('bolt',.36,{at:W.re*.8});return hud()}sfx('mo',.3,{at:.05});sfx('mi',.38,{at:1.05});sfx('bolt',.38,{at:1.5});hud()};
 const fly=d=>{B_=B_.filter(b=>(b.a+=d)<.05)};
 // ══ 真煙：柔邊的煙團，火光冷卻後變黑煙；和設備交界處淡出，最後才疊到畫面上
 const SKN=128,SKT=gl.createTexture();{const N=SKN,fb=new Float32Array(N*N);for(let o=4,a=.5;o<=64;o*=2,a*=.55){const G=Array.from({length:o*o},()=>Math.random());for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N*o,v=y/N*o,i=u|0,j=v|0,f=u-i,g=v-j,s=f*f*(3-2*f),t=g*g*(3-2*g),q=(a_,b)=>G[(b%o)*o+a_%o];fb[y*N+x]+=a*((q(i,j)*(1-s)+q(i+1,j)*s)*(1-t)+(q(i,j+1)*(1-s)+q(i+1,j+1)*s)*t)}}let mn=9,mx=0;for(const v of fb){mn=Math.min(mn,v);mx=Math.max(mx,v)}const D=new Uint8Array(N*N*4),at=(x,y)=>(fb[((y+N)%N)*N+(x+N)%N]-mn)/(mx-mn),c8=v=>Math.max(0,Math.min(255,v*255));for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=(y*N+x)*4;D[k]=c8(at(x,y));D[k+1]=c8(at(x+47,y+81));D[k+2]=c8(.5+(at(x-2,y)-at(x+2,y))*1.6);D[k+3]=c8(.5+(at(x,y-2)-at(x,y+2))*1.6)}gl.bindTexture(gl.TEXTURE_2D,SKT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,D);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}
@@ -741,19 +741,60 @@ ME.cball=mesh(MB().lathe([[-1,0],[-.92,.38],[-.71,.71],[-.38,.92],[0,1],[.38,.92
 {const M=MB().lathe([[-.26,0],[-.26,.030],[-.20,.034],[.10,.034],[.12,.050,RED],[.26,.050,RED],[.40,.012,RED],[.42,0]],OLV,'x',[0,0,0],14);for(let i=0;i<4;i++){const a=i*TW/4+TW/8,c=Math.cos(a),s=Math.sin(a);M.box(-.27+0,c*.055-.012,s*.055-.012,-.15,c*.055+.012,s*.055+.012,IRON)}ME.rocket=mesh(M)}
 ME.nade=mesh(MB().lathe([[-.055,0],[-.050,.026],[-.028,.041],[0,.045],[.028,.041],[.050,.026],[.056,.016,IRON],[.078,.016,IRON],[.080,0]],OLV,'z',[0,0,0],14).box(.014,-.008,.030,.052,.008,.076,IRON));
 ME.shock=mesh(MB().lathe([[0,.80],[.02,1],[.0,1.0]],[1,.96,.80],'z',[0,0,0],36));
+// ══ 聲音：開場先算好每把槍、每種爆炸的整段聲音（含廠房回音），遊戲中只播放
+const SR=44100,SB={},SO={},SV_=[];
+const s_n=()=>Math.random()*2-1,s_buf=T=>new Float32Array(Math.ceil(T*SR)),s_a=f=>1-Math.exp(-TW*Math.min(f,SR*.45)/SR);
+// 雜訊：低通頻率由 f0 滑到 f1，音量照 dec 衰減；hp 是切掉低音
+const s_noise=(b,t0,dec,f0,f1,fd,v,hp=0)=>{let x=0,y=0,z=0;const n0=t0*SR|0,ah=hp?s_a(hp):0,E=Math.min(b.length,n0+dec*8*SR|0);let a=0;for(let i=n0;i<E;i++){const t=(i-n0)/SR;if(!((i-n0)&31))a=s_a(f1+(f0-f1)*Math.exp(-t/fd));const n=s_n();x+=a*(n-x);y+=a*(x-y);let o=y;if(ah){z+=ah*(o-z);o-=z}b[i]+=o*v*Math.exp(-t/dec)*Math.min(1,t*4000)/Math.sqrt(a+.02)*.6}};
+const s_sweep=(b,t0,f0,f1,fd,dec,v)=>{let p=0;for(let i=t0*SR|0,n0=i;i<b.length;i++){const t=(i-n0)/SR;if(t>dec*8)break;p+=TW*(f1+(f0-f1)*Math.exp(-t/fd))/SR;b[i]+=Math.sin(p)*v*Math.exp(-t/dec)*Math.min(1,t*1500)}};
+const s_ring=(b,t0,F,dec,v)=>{for(const[f,g]of F){const ph=Math.random()*TW,n0=t0*SR|0;for(let i=n0;i<b.length;i++){const t=(i-n0)/SR,k=dec*(900/(f+500)+.35);if(t>k*7)break;b[i]+=Math.sin(ph+TW*f*t)*v*g*Math.exp(-t/k)*Math.min(1,t*5000)}}};
+const s_sat=(b,d)=>{const n=Math.tanh(d);for(let i=0;i<b.length;i++)b[i]=Math.tanh(b[i]*d)/n;return b};
+// 把中高音拉出來，手機小喇叭也聽得到「啪」的那一下
+const s_pres=(b,k,f=700)=>{const a=s_a(f);let x=0,y=0;for(let i=0;i<b.length;i++){x+=a*(b[i]-x);y+=a*(x-y);b[i]+=(b[i]-y)*k}return b};
+// 廠房：幾道牆面反射加上慢慢變悶的殘響，左右耳不同
+const s_room=(b,lv,dec,fc,sz=1)=>[0,1].map(c=>{const o=b.slice();[[.017,.34],[.029,.30],[.043,.26],[.067,.21],[.097,.16],[.141,.12],[.203,.08]].forEach(([t,g],j)=>{const n=(t*sz*(c?1.13:1)+c*.003)*SR|0,a=s_a(fc*3/(1+j*.35));let x=0;for(let i=n;i<o.length;i++){x+=a*(b[i-n]-x);o[i]+=x*g*lv*1.25}});s_noise(o,.02,dec,fc*2.2,fc*.35,dec*.8,lv*.5);return o});
+const s_fin=(C,fade=.12)=>{let p=0;for(const b of C)for(let i=0;i<b.length;i++)p=Math.max(p,Math.abs(b[i]));const n=fade*SR;for(const b of C){for(let i=0;i<b.length;i++)b[i]*=.97/p;for(let i=0;i<n;i++)b[b.length-1-i]*=i/n}return C};
+const s_gun=o=>{const b=s_buf(o.T);s_noise(b,0,.007,15000,9000,.004,o.ck*2.2,1500);s_noise(b,.0008,o.bd,o.bf,o.bl*2,o.bd*1.1,o.bv*2.4);s_sweep(b,.0005,o.tf,o.tl,.028,o.td,o.tv*.62);s_sat(b,o.dr);s_pres(b,1.6);s_sat(b,1.2);for(const[t,v]of o.me||[]){s_ring(b,t,[[1240,.5],[2310,.8],[3870,.6],[5600,.3]],.022,v);s_noise(b,t,.007,7000,3000,.01,v*.9,900)}return s_fin(s_room(b,o.rl,o.rd,o.rf,o.sz))};
+const s_boom=o=>{const b=s_buf(o.T);s_noise(b,0,.012,16000,8000,.01,3,900);for(const[t,v]of o.hit){s_noise(b,t,o.bd,o.bf,170,o.bd*.9,3.2*v);s_sweep(b,t,o.sf*2.3,o.sf,.05,o.sd,.8*v)}s_sat(b,o.dr);s_pres(b,1.5);s_sat(b,1.2);const r=s_buf(o.T);s_noise(r,.05,o.rd,260,95,o.rd*.6,.9);let g=1,k=1;for(let i=0;i<r.length;i++){if(!(i%1700))k=rnd(.35,1.25);g+=.0009*(k-g);b[i]+=r[i]*g*o.rv}
+ // 碎片和鐵件落地
+ for(let i=0;i<o.db;i++){const t=.18+Math.random()**1.4*(o.T*.55),v=rnd(.02,.075)*(1-t/o.T)*o.dv,f=rnd(500,2600);if(i%3)s_noise(b,t,rnd(.006,.03),rnd(1500,6000),700,.01,v*1.5,300);else s_ring(b,t,[[f,1],[f*2.76,.6],[f*5.4,.3]],rnd(.05,.16),v)}return s_fin(s_room(b,o.rl,o.rt,o.rf,o.sz||1.6),.4)};
+const s_clk=(T,L)=>{const b=s_buf(T);for(const[t,f,v,d]of L){s_ring(b,t,[[f,1],[f*2.3,.7],[f*3.9,.45],[f*6.1,.2]],d,v*.5);s_noise(b,t,.008,6000,1800,.01,v,400);s_sweep(b,t,240,110,.01,.018,v*.6)}return s_fin(s_room(b,.12,.09,1800,.3),.03)};
+const SG_={
+ ak:[3,()=>s_gun({T:1.0,ck:1.5,bd:.050,bf:7500,bl:420,bv:1.5,tf:rnd(205,225),tl:52,td:.085,tv:1.5,dr:2.6,rl:.34,rd:.20,rf:1500,me:[[.052,.10],[.071,.07]]})],
+ mg:[3,()=>s_gun({T:1.25,ck:1.4,bd:.075,bf:5600,bl:260,bv:1.6,tf:rnd(158,172),tl:40,td:.13,tv:1.9,dr:3.2,rl:.40,rd:.26,rf:1100,sz:1.2,me:[[.058,.12],[.082,.09]]})],
+ snp:[2,()=>s_gun({T:2.4,ck:2.2,bd:.11,bf:9500,bl:240,bv:1.8,tf:190,tl:36,td:.20,tv:1.9,dr:3.4,rl:.55,rd:.55,rf:1500,sz:1.9})],
+ can:[1,()=>s_gun({T:2.0,ck:1.0,bd:.15,bf:3600,bl:150,bv:1.7,tf:135,tl:31,td:.30,tv:2.2,dr:3.4,rl:.5,rd:.42,rf:800,sz:1.6,me:[[.16,.10],[.21,.06]]})],
+ rkt:[1,()=>{const b=s_buf(1.9);s_noise(b,0,.010,14000,8000,.01,1.3,1200);s_noise(b,0,.09,4200,300,.05,1.4);s_sweep(b,0,150,42,.03,.13,1.4);s_noise(b,.03,.42,5200,900,.5,1.15,260);s_noise(b,.03,.30,900,250,.3,.9);return s_fin(s_room(s_sat(b,2.6),.4,.35,1300,1.4))}],
+ nade:[2,()=>s_boom({T:2.6,hit:[[0,1]],bd:.16,bf:6500,sf:40,sd:.34,dr:3.4,rd:.55,rv:.9,db:22,dv:1,rl:.42,rt:.5,rf:900})],
+ big:[2,()=>s_boom({T:3.3,hit:[[0,1],[.055,.7]],bd:.24,bf:5600,sf:34,sd:.50,dr:3.9,rd:.8,rv:1.1,db:34,dv:1.1,rl:.46,rt:.7,rf:780})],
+ beer:[1,()=>s_boom({T:4.6,hit:[[0,1],[.085,.95],[.23,.8]],bd:.34,bf:6200,sf:29,sd:.85,dr:4.8,rd:1.3,rv:1.5,db:70,dv:1.5,rl:.5,rt:1.1,rf:700,sz:2.2})],
+ shell:[3,()=>{const b=s_buf(.55),f=rnd(3300,4300);let t=0,g=.11,v=1;for(let i=0;i<4;i++){s_ring(b,t,[[f,1],[f*1.52,.6],[f*2.31,.35]],.10,v);t+=g;g*=.62;v*=.55}return s_fin(s_room(b,.1,.1,3000,.5),.05)}],
+ mo:[1,()=>s_clk(.3,[[0,620,1,.02],[.055,380,.7,.03]])],mi:[1,()=>s_clk(.3,[[0,420,.6,.02],[.05,300,1.2,.03],[.062,900,.6,.02]])],bolt:[1,()=>s_clk(.45,[[0,760,.8,.03],[.13,520,1.2,.035],[.142,1250,.7,.03]])],pin:[1,()=>s_clk(.35,[[0,2100,.7,.06],[.07,1500,.5,.05]])]};
+const s_get=k=>{const q=SG_[k],L=SB[k]||(SB[k]=[]);if(L.length<q[0]){const C=q[1](),b=new AudioBuffer({length:C[0].length,numberOfChannels:2,sampleRate:SR});C.forEach((c,i)=>b.copyToChannel(c,i));L.push(b);return b}return L[Math.random()*L.length|0]};
+// 載入後趁空檔一段一段算，不擋畫面
+const s_prep=()=>{const k=Object.keys(SG_).find(k=>(SB[k]||[]).length<SG_[k][0]);if(k){s_get(k);setTimeout(s_prep,30)}};
+// 總輸出：槍聲與雜音會在爆炸瞬間讓開，最後壓住避免破音
+const s_out=()=>{if(SO.ac!==AC){const c=AC.createDynamicsCompressor();c.threshold.value=-5;c.knee.value=4;c.ratio.value=6;c.attack.value=.002;c.release.value=.14;const m=AC.createGain();m.gain.value=.86;const h=AC.createWaveShaper(),q=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1,y=Math.abs(x);q[i]=Math.sign(x)*(y<.7?y:.7+.27*Math.tanh((y-.7)/.27))}h.curve=q;c.connect(m).connect(h).connect(AC.destination);SO.ac=AC;SO.big=AC.createGain();SO.big.connect(c);SO.duck=AC.createGain();SO.duck.connect(c)}return SO};
+const sfx=(k,v,o={})=>{if(!AC||mute)return;const O=s_out(),p=o.p||G_.sp,t=AC.currentTime+(o.at||0),s=AC.createBufferSource(),g=AC.createGain();let d=0,n=s;s.buffer=s_get(k);s.playbackRate.value=(o.r||1)*rnd(.965,1.035);
+ if(p){const q=p.map((c,i)=>c-w.e[i]);d=Math.hypot(...q);v*=Math.max(.05,1/(1+d*(o.big?.085:.13)));if(d>3){const f=AC.createBiquadFilter();f.type='lowpass';f.Q.value=.3;f.frequency.value=Math.max(o.big?900:1300,17000*Math.exp(-(d-3)/(o.big?16:12)));n=n.connect(f)}if(AC.createStereoPanner){const u=AC.createStereoPanner();u.pan.value=Math.max(-.8,Math.min(.8,(q[0]*Math.sin(w.y)-q[1]*Math.cos(w.y))/Math.max(2.5,d)*.85));n=n.connect(u)}}
+ g.gain.value=v;n.connect(g).connect(o.big?O.big:O.duck);s.start(t+Math.min(.12,d/343));
+ if(o.big){const a=O.duck.gain,l=Math.max(.25,1-v*.8);a.cancelScheduledValues(t);a.setValueAtTime(l,t);a.linearRampToValueAtTime(l,t+.12);a.linearRampToValueAtTime(1,t+.65)}
+ // 同時太多聲音時，先停最早的槍聲
+ const e={s,big:o.big};SV_.push(e);s.onended=()=>{const i=SV_.indexOf(e);if(i>=0)SV_.splice(i,1)};if(SV_.length>(touch?14:26)){const i=SV_.findIndex(x=>!x.big);try{SV_.splice(Math.max(0,i),1)[0].s.stop()}catch{}}};
+const boomS=(k,p,v)=>k===8?sfx('beer',1.35,{p,big:1}):k===3?sfx('nade',1.0*v,{p,big:1}):sfx('big',1.12*v,{p,big:1,r:k===10?.86:1});
+const launchS=k=>k===1?sfx('can',.95):sfx('rkt',.85),shellS=(v,at)=>{if(!G_.sp)sfx('shell',v,{at,r:G_.w===6?.72:G_.w===4?.8:1})};
 let PJ=[],SH_=[],BD=new Set();
 const muz=()=>{const e=eyeP(),cp=Math.cos(w.p),D=[cp*Math.cos(w.y),cp*Math.sin(w.y),Math.sin(w.p)],R=[Math.sin(w.y),-Math.cos(w.y),0],U=[-Math.sin(w.p)*Math.cos(w.y),-Math.sin(w.p)*Math.sin(w.y),Math.cos(w.p)];return{e,D,R,U}};
-const boom_=(v=1,far=0)=>{const k=v/(1+far*.06);hiss(1.1,1.1*k,180);hiss(.35,.9*k,700);snd(120,26,.9,.75*k,'triangle');snd(64,22,1.2,.6*k,'sine',.03)};
 // 開火：從鏡頭中心出去，畫面上看起來是由右下的武器射出
 const fire2=()=>{const q=WP[G_.w];if(G_.re||G_.cool>0||G_.sw>0)return;if(!G_.ammo)return reload();G_.ammo--;G_.shots++;G_.kick=1;const{e,D,R,U}=muz(),k=G_.w,off=(k===3||k===8)?.13:.11;
  // 前面很近就有東西時，從鏡頭前一點點發射，才不會打穿到另一邊
  const near=cast(e,D,1.1),f=near?Math.max(.05,near.t-.25):(k===3||k===8)?.35:.7,p=e.map((c,i)=>c+D[i]*f+(near?0:R[i]*off-U[i]*((k===3||k===8)?.04:.09)));let v=D.map((c,i)=>c*q.v+(near?0:-R[i]*off*((k===3||k===8)?.6:1.6)));
  if((k===3||k===8)){v=D.map((c,i)=>c*q.v+U[i]*2.6);v[0]+=WK.vx*.6;v[1]+=WK.vy*.6}PJ.push({k,p,v,a:0,sp:rnd(6,11),ti:0,yaw:w.y,hit:0,rest:false,pw:1});if(NT.on)nsend({t:'f',k,p:r2(p),v:r2(v)});
- if(k===1){G_.cool=.25;G_.fl=.09;boom_(.55);G_.sh=Math.max(G_.sh,.35);w.op+=.035;G_.up=(G_.up||0)+.035;const m_=e.map((c,i)=>c+D[i]*1.25+R[i]*.13-U[i]*.12);for(let i=0;i<14;i++)part(m_,D.map(c=>c*rnd(1.5,5)+rnd(-.9,.9)),rnd(.022,.05),rnd(.4,.8),i%3?[.84,.83,.80]:[.66,.65,.66],-.3,{gr:2});WK.vx-=D[0]*2.2;WK.vy-=D[1]*2.2}
- else if(k===2){G_.cool=.3;G_.fl=.10;hiss(.8,.6,900);hiss(.25,.7,300);snd(220,70,.45,.35,'sawtooth');G_.sh=Math.max(G_.sh,.2);const b=e.map((c,i)=>c-D[i]*.6+R[i]*.13);for(let i=0;i<16;i++)part(b,D.map(c=>-c*rnd(2,6)+rnd(-.8,.8)),rnd(.06,.14),rnd(.5,1),[.86,.85,.83],-.2,{gr:2.2})}
- else{G_.cool=.55;G_.th=.45;hiss(.12,.25,1500);snd(1900,1300,.05,.10,'square')}pose();hud();if(!G_.ammo)setTimeout(()=>{if(G_.run&&!G_.ammo&&WP[G_.w].mag<9)reload()},(k===3||k===8)?620:260)};
+ if(k===1){G_.cool=.25;G_.fl=.09;launchS(1);G_.sh=Math.max(G_.sh,.35);w.op+=.035;G_.up=(G_.up||0)+.035;const m_=e.map((c,i)=>c+D[i]*1.25+R[i]*.13-U[i]*.12);for(let i=0;i<14;i++)part(m_,D.map(c=>c*rnd(1.5,5)+rnd(-.9,.9)),rnd(.022,.05),rnd(.4,.8),i%3?[.84,.83,.80]:[.66,.65,.66],-.3,{gr:2});WK.vx-=D[0]*2.2;WK.vy-=D[1]*2.2}
+ else if(k===2){G_.cool=.3;G_.fl=.10;launchS(2);G_.sh=Math.max(G_.sh,.2);const b=e.map((c,i)=>c-D[i]*.6+R[i]*.13);for(let i=0;i<16;i++)part(b,D.map(c=>-c*rnd(2,6)+rnd(-.8,.8)),rnd(.06,.14),rnd(.5,1),[.86,.85,.83],-.2,{gr:2.2})}
+ else{G_.cool=.55;G_.th=.45;sfx('pin',.3);hiss(.16,.2,1500)}pose();hud();if(!G_.ammo)setTimeout(()=>{if(G_.run&&!G_.ammo&&WP[G_.w].mag<9)reload()},(k===3||k===8)?620:260)};
 // 爆炸：範圍內的零件炸飛、靶全中、牆上留焦痕、螢幕晃
-const blast=(p,N,R,ob=0,o={})=>{const sh0=G_.sh,K_=o.k||0;if(NT.on&&!o.rem){if(!o.nest)nsend({t:'b',k:K_,p:r2(p),n:r2(N),r:R,o:ob,dm:o.dm||16,v:o.v||1});nblast(p,N,R,K_)}if(!o.rem&&K_!==10)vblast(p,R,K_===8?1.9:1);const far=Math.hypot(...p.map((c,i)=>c-w.e[i]));boom_(o.v||1,far);G_.sh=Math.max(G_.sh,Math.min(1.25,(o.sh||1)*1.5/(1+far*.13)));const P0=p.map((c,i)=>c+N[i]*.12);const near_=Math.min(1,Math.max(.35,far/5));
+const blast=(p,N,R,ob=0,o={})=>{const sh0=G_.sh,K_=o.k||0;if(NT.on&&!o.rem){if(!o.nest)nsend({t:'b',k:K_,p:r2(p),n:r2(N),r:R,o:ob,dm:o.dm||16,v:o.v||1});nblast(p,N,R,K_)}if(!o.rem&&K_!==10)vblast(p,R,K_===8?1.9:1);const far=Math.hypot(...p.map((c,i)=>c-w.e[i]));boomS(K_,p,o.v||1);G_.sh=Math.max(G_.sh,Math.min(1.25,(o.sh||1)*1.5/(1+far*.13)));const P0=p.map((c,i)=>c+N[i]*.12);const near_=Math.min(1,Math.max(.35,far/5));
  boomFx(P0,N,K_===8?5.6:R);if(K_===8)foamFx(P0,R);for(let i=0;i<24;i++){const v=[0,1,2].map(j=>N[j]*rnd(1,6)+rnd(-7,7));part(P0,v,.010,rnd(.4,.9),[1,.82,.35],9,{ln:1})}
  SM.push({p:P0,T:6,a:0,n:0});if(SM.length>9)SM.shift();
  // 焦痕貼在附近的面上
@@ -790,9 +831,9 @@ const flyP=d=>{for(const q of SH_)q.a+=d;SH_=SH_.filter(q=>q.a<.32);
 const drawP=add=>{for(const q of PJ){const l=Math.hypot(...q.v)||1;if(q.k===1)add('cball',...q.p,0,.075,.075,.075,0,1015,1);else if(q.k===2)add('rocket',...q.p,Math.atan2(q.v[1],q.v[0]),1,1,1,-Math.asin(q.v[2]/l),1015,1);else add(q.k===8?'can':'nade',...q.p,q.yaw,1,1,1,q.ti,1015,1)}
  for(const q of SH_){const u=q.a/.32,s=q.R*(.2+.8*Math.sqrt(u));add('shock',...q.p,0,s,s,s*(1-u),0,1020,1,[1,1,1])}};
 // ══ 狙擊槍、板手、五零機槍
-const GNS={0:{cd:.1,fl:.045,k:1,dm:17,hd:45,pw:1,sp:v=>.0012+Math.min(5,v)*.0028+G_.rc*.010+(WK.air?.03:0)-(WK.cr?.0008:0),snd(){hiss(.16,.75,820);hiss(.05,.5,2900);snd(165,42,.13,.42,'triangle')}},
- 4:{cd:1.15,fl:.07,k:7,dm:85,hd:150,pw:6,sp:v=>(w.z<.5?.0002:.035)+Math.min(5,v)*(w.z<.5?.004:.006)+(WK.air?.05:0),snd(){hiss(.55,1,420);hiss(.10,.8,2600);snd(150,30,.35,.7,'triangle');snd(300,200,.05,.12,'square',.45);snd(210,330,.05,.12,'square',.72)}},
- 6:{cd:.115,fl:.055,k:2.3,dm:26,hd:60,pw:3,sp:v=>.004+Math.min(5,v)*.008+G_.rc*.020*(WK.cr?.4:1)+(WK.air?.06:0),snd(){hiss(.22,1,360);hiss(.07,.7,1700);snd(105,30,.20,.7,'triangle')}}};
+const GNS={0:{cd:.1,fl:.045,k:1,dm:17,hd:45,pw:1,sp:v=>.0012+Math.min(5,v)*.0028+G_.rc*.010+(WK.air?.03:0)-(WK.cr?.0008:0),snd(){sfx('ak',.40);if(Math.random()<.6)shellS(.09,rnd(.38,.55))}},
+ 4:{cd:1.15,fl:.07,k:7,dm:85,hd:150,pw:6,sp:v=>(w.z<.5?.0002:.035)+Math.min(5,v)*(w.z<.5?.004:.006)+(WK.air?.05:0),snd(){sfx('snp',.85);if(!G_.sp){sfx('bolt',.26,{at:.5});shellS(.13,.95)}}},
+ 6:{cd:.115,fl:.055,k:2.3,dm:26,hd:60,pw:3,sp:v=>.004+Math.min(5,v)*.008+G_.rc*.020*(WK.cr?.4:1)+(WK.air?.06:0),snd(){sfx('mg',.50);if(Math.random()<.6)shellS(.12,rnd(.35,.5))}}};
 const amF=()=>WP.map(q=>q.mag),hitN=(h,D,n)=>{if(h.veh>=0)return vhurt(h,G_.rmt?0:vdm[G_.w]||0);for(let i=0;i<n&&!DEAD[h.c];i++)impact(h,D)};
 const scope=on=>{G_.sc=!!on&&G_.w===4&&!G_.re&&!G_.hold};
 const armT=d=>{if(G_.w!==4||G_.re||G_.hold||NT.pz)G_.sc=false;G_.sg=Math.max(0,(G_.sg||0)-d);const t=G_.sc?.17:1,k=1-Math.exp(-d*16);w.z+=(t-w.z)*k;if(Math.abs(w.z-t)<.004)w.z=t;w.zt=w.z;G_.spd=([1,.88,.92,1,.92,1.22,.68,1.1,1][G_.w]||1)*(G_.sc?.45:1);document.body.classList.toggle('scp',w.z<.45);document.body.classList.toggle('w4',G_.w===4)};
@@ -1003,7 +1044,7 @@ const recv=m_=>{if(!m_||typeof m_!=='object')return;NT.last=Date.now();const q=N
  case'pl':if(!Array.isArray(m_.l))return;{const K=new Set();for(const a of m_.l.slice(0,8)){K.add(a.i);const o=NT.P.get(a.i)||{i:a.i,buf:[],inv:0};if(!NT.host)Object.assign(o,{hp:nn(a.hp,0,100,100),al:!!a.al});Object.assign(o,{name:cln(a.name),c:nn(a.c,0,7)|0,k:a.k|0,d:a.d|0});NT.P.set(a.i,o)}for(const[i,o]of NT.P)if(!K.has(i)){o.tag?.remove();NT.P.delete(i)}NT.area=nn(m_.area,0,AR.length-1)|0;if(!NT.host)NT.st=m_.st}lobby();nhud();break;
  case'p':if(q&&!mine&&Array.isArray(m_.a)&&m_.a.length===9&&m_.a.every(isFinite)){q.buf.push([performance.now(),...m_.a]);if(q.buf.length>30)q.buf.shift()}break;
  case's':if(q&&G_.run)rshot(q,m_);break;
- case'f':if(q&&G_.run&&v3(m_.p)&&v3(m_.v)){PJ.push({k:m_.k|0,p:[...m_.p],v:[...m_.v],a:0,sp:8,ti:0,yaw:0,hit:0,rest:false,rem:1,by:m_.i});at_(m_.p,()=>{m_.k===3||m_.k===8?hiss(.12,.2,1500):boom_(.5)})}break;
+ case'f':if(q&&G_.run&&v3(m_.p)&&v3(m_.v)){PJ.push({k:m_.k|0,p:[...m_.p],v:[...m_.v],a:0,sp:8,ti:0,yaw:0,hit:0,rest:false,rem:1,by:m_.i});at_(m_.p,()=>{m_.k===3||m_.k===8?hiss(.12,.2,1500):launchS(m_.k)})}break;
  case'b':if(q&&G_.run&&v3(m_.p)&&v3(m_.n)){const j=PJ.findIndex(o=>o.rem&&o.by===m_.i&&o.k===m_.k);if(j>=0)PJ.splice(j,1);blast([...m_.p],[...m_.n],nn(m_.r,.5,5.2,2),m_.o|0,{rem:1,dm:m_.dm,v:m_.v,k:m_.k|0})}break;
  case'd':if(G_.run&&m_.c>=0&&m_.c<NC)drop(m_.c,[rnd(-2,2),rnd(-2,2),2]);break;
  case'w':if(Array.isArray(m_.D))for(let i=0;i<m_.D.length;i+=250){const l=m_.D.slice(i,i+250);Q_.push({t:.05+i/250*.03,f:()=>l.forEach(c=>c>=0&&c<NC&&gone(c))})}break;
@@ -1016,7 +1057,7 @@ const recv=m_=>{if(!m_||typeof m_!=='object')return;NT.last=Date.now();const q=N
  case've':case'v':case'vx':case'vb':case'vr':case'vs':if(G_.run||m_.t==='vs')vrecv(m_);break;
  case'no':nfail(String(m_.m||'').slice(0,40));break}};
 // ── 音量隨距離變小；別人的爆炸在遠處不晃畫面
-const at_=(p,f)=>{const rm=G_.rmt;G_.rmt=1;try{at0(p,f)}finally{G_.rmt=rm}},at0=(p,f)=>{const d=Math.hypot(...p.map((c,i)=>c-w.e[i])),o=G_.vol,s=G_.sh;G_.vol=Math.max(.06,1/(1+d*.16));f();G_.vol=o;if(d>9)G_.sh=s};
+const at_=(p,f)=>{const rm=G_.rmt;G_.rmt=1;try{at0(p,f)}finally{G_.rmt=rm}},at0=(p,f)=>{const d=Math.hypot(...p.map((c,i)=>c-w.e[i])),o=G_.vol,s=G_.sh,o2=G_.sp;G_.sp=p;G_.vol=Math.max(.06,1/(1+d*.16));f();G_.vol=o;G_.sp=o2;if(d>9)G_.sh=s};
 const rshot=(q,m_)=>{if(!v3(m_.e)||!v3(m_.d))return;const gw=GNS[m_.w]||GNS[0];if(m_.w===7){const D=m_.d,l=Math.hypot(D[0],D[1])||1,R=[D[1]/l,-D[0]/l,0];wmist(m_.e,D,R,[0,0,1],4);at_(m_.e,()=>{wsnd();if(!m_.h){const h=cast([...m_.e],D,3.2);if(h)wloose(h)}});return}if(m_.w===5){q.sg=.35;at_(m_.e,()=>{hiss(.14,.35,1100);if(!m_.h){const h=cast([...m_.e],m_.d,2.1);if(h){hitN(h,m_.d,4);snd(1900,1250,.22,.22,'triangle')}}});return}const l=nn(m_.l,0,80,60),D=m_.d,s=m_.e.map((c,i)=>c+D[i]*.8-(i===2?.2:0)),en=m_.e.map((c,i)=>c+D[i]*l),d=en.map((c,i)=>c-s[i]),L=Math.hypot(...d);if(L>1){const u=rnd(.05,.35);B_.push({p:s.map((c,i)=>c+d[i]*u),yaw:Math.atan2(d[1],d[0]),ti:-Math.asin(d[2]/L),l:Math.min(3,L*.4),a:0})}q.fl=.05;at_(m_.e,()=>{gw.snd();if(!m_.h){const h=cast([...m_.e],D);if(h)hitN(h,D,gw.pw)}})};
 // ── 別人現在的位置：晚 0.12 秒播放，在兩筆資料之間補順
 const nat=q=>{const B=q.buf;if(!B.length)return null;const t=performance.now()-120;let i=B.length-1;while(i>0&&B[i][0]>t)i--;const a=B[i],b=B[i+1];if(!b||t<a[0])return a.slice(1);const u=Math.min(1,(t-a[0])/(b[0]-a[0]||1)),o=a.slice(1);if(Math.hypot(b[1]-a[1],b[2]-a[2])>4)return b.slice(1);for(let k=0;k<3;k++)o[k]+=(b[k+1]-a[k+1])*u;o[3]+=wrap(b[4]-a[4])*u;o[4]+=(b[5]-a[5])*u;return o};
@@ -1088,7 +1129,7 @@ if(touch){document.body.classList.add('tch');const T=$('#tc'),bt=(id,f)=>{const 
  for(const id of['#mg','#nG','#nJ','#nC','#nP'])$(id).addEventListener('click',tfull);
  // 遊戲中不讓網頁跟著手指捲動、放大或選字
  addEventListener('touchmove',e=>{if(document.body.classList.contains('play')&&!e.target.closest('#net,#menu'))e.preventDefault()},{passive:false});for(const t of['gesturestart','dblclick','contextmenu'])addEventListener(t,e=>{if(e.target.tagName!=='INPUT')e.preventDefault()},{passive:false})}
-$('#msg').remove();await wgrid();wlads();await prep();if(!small)setTimeout(()=>edges().then(linesReady).catch(()=>{ER=null}),50);G_.mode='start';stage();ui();mapR();menu('start');nboot();requestAnimationFrame(frame);
+$('#msg').remove();await wgrid();wlads();await prep();if(!small)setTimeout(()=>edges().then(linesReady).catch(()=>{ER=null}),50);G_.mode='start';stage();ui();mapR();menu('start');nboot();setTimeout(s_prep,400);requestAnimationFrame(frame);
 
 })().catch(e=>{console.error(e);const x=document.querySelector('#msg');if(x)x.textContent='模型無法顯示，請點「圖片」看各區畫面。'});
 </script></body></html>
