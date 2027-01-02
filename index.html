@@ -953,29 +953,34 @@ body.play #toast{background:#05070dea;border-left:6px solid var(--r)}
 #menu[data-m=start] h1 i svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--w);stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
 #menu[data-m=start] h1 i .wr{filter:drop-shadow(0 2px 3px var(--k));transition:opacity 0s .2s}
 #menu[data-m=start] h1 i .wr path{stroke-dasharray:1 2;stroke-dashoffset:1.07;transition:stroke-dashoffset 0s .2s}
-/* 發光三層：貼著燈管最亮、中層、外層擴散。濾鏡固定不動，只閃透明度 */
-#menu[data-m=start] h1 i .ne{opacity:0;will-change:opacity;filter:drop-shadow(0 0 .35cqw var(--a)) drop-shadow(0 0 1.5cqw var(--a)) drop-shadow(0 0 5.5cqw var(--a))}
+/* ::before＝打在周圍的紅光。發光四層：貼著燈管最亮、中層、外層擴散。濾鏡固定不動，只閃透明度 */
+#menu[data-m=start] h1 i .ne{opacity:0;will-change:opacity;filter:drop-shadow(0 0 .5cqw var(--a)) drop-shadow(0 0 1.6cqw var(--a)) drop-shadow(0 0 3.5cqw var(--a)) drop-shadow(0 0 8cqw var(--a))}
+#menu[data-m=start] h1 i::before{content:"";position:absolute;inset:-75% -55%;background:radial-gradient(closest-side,#ff2a3ecc,#ff2a3e96 38%,#ff2a3e3c 68%,#ff2a3e00);opacity:0;will-change:opacity}
 #menu[data-m=start] h1 i .tu{stroke:var(--a);stroke-width:42}#menu[data-m=start] h1 i .co{stroke-width:22}
-@keyframes neOn{0%,7%{opacity:0}8%,13%{opacity:.85}14%,31%{opacity:.04}32%,35%{opacity:1}36%,40%{opacity:.35}41%,45%{opacity:.9}46%,71%{opacity:.06}72%{opacity:.7}80%{opacity:.82}100%{opacity:1}}
-@keyframes neIdle{0%,37%{opacity:1}37.6%,38.3%{opacity:.35}38.9%,81%{opacity:1}81.5%,82%{opacity:.2}82.5%,83.2%{opacity:.9}83.7%,84.1%{opacity:.45}84.7%,100%{opacity:1}}
+@keyframes neOn{0%{opacity:0}4%{opacity:0}5%{opacity:0.9}8%{opacity:0.9}9%{opacity:0.04}17%{opacity:0.04}18%{opacity:1}20%{opacity:1}21%{opacity:0.3}23%{opacity:0.3}24%{opacity:0.95}27%{opacity:0.95}28%{opacity:0.05}42%{opacity:0.05}43%{opacity:1}46%{opacity:1}47%{opacity:0.15}52%{opacity:0.15}53%{opacity:0.9}57%{opacity:0.9}58%{opacity:0.06}72%{opacity:0.06}73%{opacity:0.75}82%{opacity:0.85}100%{opacity:1}}
+@keyframes haOn{0%{opacity:0}4%{opacity:0}5%{opacity:0.765}8%{opacity:0.765}9%{opacity:0.034}17%{opacity:0.034}18%{opacity:0.85}20%{opacity:0.85}21%{opacity:0.255}23%{opacity:0.255}24%{opacity:0.807}27%{opacity:0.807}28%{opacity:0.042}42%{opacity:0.042}43%{opacity:0.85}46%{opacity:0.85}47%{opacity:0.128}52%{opacity:0.128}53%{opacity:0.765}57%{opacity:0.765}58%{opacity:0.051}72%{opacity:0.051}73%{opacity:0.637}82%{opacity:0.723}100%{opacity:0.85}}
+@keyframes neIdle{0%{opacity:1}20%{opacity:1}20.6%{opacity:0.25}22%{opacity:0.25}22.6%{opacity:1}24.5%{opacity:0.9}25%{opacity:0.4}26%{opacity:0.4}26.6%{opacity:1}52%{opacity:1}52.5%{opacity:0.15}54%{opacity:0.15}54.5%{opacity:0.95}56%{opacity:0.95}56.5%{opacity:0.3}57.5%{opacity:0.3}58%{opacity:1}59.5%{opacity:1}60%{opacity:0.5}61%{opacity:0.5}61.6%{opacity:1}84%{opacity:1}84.6%{opacity:0.35}86%{opacity:0.35}86.6%{opacity:1}100%{opacity:1}}
+@keyframes haIdle{0%{opacity:0.85}20%{opacity:0.85}20.6%{opacity:0.213}22%{opacity:0.213}22.6%{opacity:0.85}24.5%{opacity:0.765}25%{opacity:0.34}26%{opacity:0.34}26.6%{opacity:0.85}52%{opacity:0.85}52.5%{opacity:0.128}54%{opacity:0.128}54.5%{opacity:0.807}56%{opacity:0.807}56.5%{opacity:0.255}57.5%{opacity:0.255}58%{opacity:0.85}59.5%{opacity:0.85}60%{opacity:0.425}61%{opacity:0.425}61.6%{opacity:0.85}84%{opacity:0.85}84.6%{opacity:0.297}86%{opacity:0.297}86.6%{opacity:0.85}100%{opacity:0.85}}
 #menu[data-m=start] h1.op::before{translate:-3.5% -20%;transition-delay:0s}
 #menu[data-m=start] h1.op::after{translate:3.5% 20%;transition-delay:0s}
 #menu[data-m=start] h1.op i{opacity:1;transition:opacity .15s ease-out .2s}
 #menu[data-m=start] h1.op i .wr{opacity:.3;transition:opacity .12s 2.85s}
 #menu[data-m=start] h1.op i .wr path{stroke-dashoffset:0;transition:stroke-dashoffset var(--t) cubic-bezier(.45,.1,.45,.95) calc(.35s + var(--s))}
-#menu[data-m=start] h1.op i .ne{animation:neOn 1.2s linear 3.25s both,neIdle 7.3s linear 4.45s infinite}
+#menu[data-m=start] h1.op i .ne{animation:neOn 1.7s linear 3.2s both,neIdle 5.2s linear 4.9s infinite}
+#menu[data-m=start] h1.op i::before{animation:haOn 1.7s linear 3.2s both,haIdle 5.2s linear 4.9s infinite}
 @media(hover:hover){
 #menu[data-m=start] h1:hover::before{translate:-3.5% -20%;transition-delay:0s}
 #menu[data-m=start] h1:hover::after{translate:3.5% 20%;transition-delay:0s}
 #menu[data-m=start] h1:hover i{opacity:1;transition:opacity .15s ease-out .2s}
 #menu[data-m=start] h1:hover i .wr{opacity:.3;transition:opacity .12s 2.85s}
 #menu[data-m=start] h1:hover i .wr path{stroke-dashoffset:0;transition:stroke-dashoffset var(--t) cubic-bezier(.45,.1,.45,.95) calc(.35s + var(--s))}
-#menu[data-m=start] h1:hover i .ne{animation:neOn 1.2s linear 3.25s both,neIdle 7.3s linear 4.45s infinite}
+#menu[data-m=start] h1:hover i .ne{animation:neOn 1.7s linear 3.2s both,neIdle 5.2s linear 4.9s infinite}
+#menu[data-m=start] h1:hover i::before{animation:haOn 1.7s linear 3.2s both,haIdle 5.2s linear 4.9s infinite}
 }
 /* 減少動態效果：兩半不動、不描字、不閃，只讓點亮的 Beer 淡入 */
 @media(prefers-reduced-motion:reduce){
 #menu[data-m=start] h1::before,#menu[data-m=start] h1::after{translate:none!important;transition:none}
-#menu[data-m=start] h1 i .wr{display:none}#menu[data-m=start] h1 i .ne{opacity:1!important;animation:none!important}}
+#menu[data-m=start] h1 i .wr{display:none}#menu[data-m=start] h1 i .ne{opacity:1!important;animation:none!important}#menu[data-m=start] h1 i::before{opacity:.85!important;animation:none!important}}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="酒廠 3D 模型。空白鍵停住或繼續走，上下鍵前進後退，左右鍵轉頭"></canvas><div id="fd"></div><div id="msg">模型載入中…</div>
 <header class="p"><h1>臺虎酒廠 3D</h1><p id="hint"></p></header>
@@ -2817,7 +2822,7 @@ const nquit=()=>{kcstop();REC.P.clear();REC.E.length=0;const h=NT.host;ireset();
 const nfail=t=>{if(NT.st==='off'&&!NT.peer)return;nquit();nshow('in',t)};
 // ── 連線
 let PJs=null;const loadP=()=>PJs||(PJs=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js';s.integrity='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';s.crossOrigin='anonymous';s.onload=()=>ok(self.Peer);s.onerror=()=>{PJs=null;no(Error('net'))};document.head.append(s)}));
-const VER='1f4c72f9',vok=(c,m_)=>{if(m_.v===VER)return true;cs(c,{t:'no',m:'版本不同，請大家都重新整理網頁'});setTimeout(()=>{try{c.close()}catch{}},600);return false},PRE='thbrew-arena-',ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:'stun:stun1.l.google.com:19302'}],sdpSemantics:'unified-plan'}};
+const VER='fb587f68',vok=(c,m_)=>{if(m_.v===VER)return true;cs(c,{t:'no',m:'版本不同，請大家都重新整理網頁'});setTimeout(()=>{try{c.close()}catch{}},600);return false},PRE='thbrew-arena-',ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:'stun:stun1.l.google.com:19302'}],sdpSemantics:'unified-plan'}};
 // 中繼伺服器：不能直接連的人改走這裡
 let RLY='wss://brewery-relay.brewery-relay.workers.dev';const rid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(v=>'abcdefghijklmnopqrstuvwxyz012345'[v&31]).join('');
 const hrly=()=>{const now=Date.now();if(!RLY||!NT.host||NT.wx||NT.ws&&NT.ws.readyState<2||now-(NT.wt||0)<2500)return;NT.wt=now;NT.wk=NT.wk||rid();const M=NT.wv=NT.wv||new Map();let s;try{s=new WebSocket(RLY+'/r/'+NT.code+'?h='+NT.wk)}catch{return}NT.ws=s;const put=x=>{const q=NT.ws;if(q&&q.readyState===1)q.send(x)};
@@ -3248,8 +3253,8 @@ if(touch){document.body.classList.add('tch');{const R=document.documentElement,I
  // 遊戲中不讓網頁跟著手指捲動、放大或選字
  addEventListener('touchmove',e=>{if(document.body.classList.contains('play')&&!e.target.closest('#net,#menu'))e.preventDefault()},{passive:false});for(const t of['gesturestart','dblclick','contextmenu'])addEventListener(t,e=>{if(e.target.tagName!=='INPUT')e.preventDefault()},{passive:false})}
 
-/* 手機沒有滑過：點一下切換，寫完＋霓虹點亮停一會兒再自己合回（8.5 秒）；首頁第一次準備好時自動示範一次（動畫全在 split.css） */
-{const h=$('#mh'),M=$('#menu'),q=s=>matchMedia(s).matches;let t;const op=on=>{clearTimeout(t);h.classList.toggle('op',on);if(on)t=setTimeout(op,8500,false)};
+/* 手機沒有滑過：點一下切換，寫完＋霓虹點亮停一會兒再自己合回（10.5 秒）；首頁第一次準備好時自動示範一次（動畫全在 split.css） */
+{const h=$('#mh'),M=$('#menu'),q=s=>matchMedia(s).matches;let t;const op=on=>{clearTimeout(t);h.classList.toggle('op',on);if(on)t=setTimeout(op,10500,false)};
 h.addEventListener('click',()=>{if(M.dataset.m==='start'&&!q('(hover:hover)'))op(!h.classList.contains('op'))});
 const w=setInterval(()=>{if(M.hidden||$('#mg').disabled)return;clearInterval(w);if(!q('(prefers-reduced-motion:reduce)'))setTimeout(()=>{if(!M.hidden&&M.dataset.m==='start')op(true)},1000)},200)}
 $('#msg').remove();await wgrid();wlads();await prep();if(!small)setTimeout(()=>edges().then(linesReady).catch(()=>{ER=null}),50);G_.mode='start';stage();ui();mapR();menu('start');nboot();setTimeout(s_load,200);setTimeout(()=>gunPre(),900);requestAnimationFrame(frame);
